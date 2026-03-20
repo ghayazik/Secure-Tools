@@ -65,6 +65,18 @@ npm run dev
 1. Connecter le repo GitHub à Netlify
 2. **Build command** : `npm run build`
 3. **Publish directory** : `dist`
+4. **⚠️ IMPORTANT — Clé API Claude** :
+   - Aller dans **Site settings > Environment variables**
+   - Ajouter : `ANTHROPIC_API_KEY` = votre clé API Anthropic
+   - Sans cette clé, l'analyse IA retournera une erreur
+
+La Netlify Function `claude-proxy` fait le relai entre le frontend et l'API Anthropic (nécessaire pour contourner les restrictions CORS).
+4. **⚠️ IMPORTANT** — Ajouter la variable d'environnement :
+   - Aller dans **Site settings → Environment variables**
+   - Ajouter : `ANTHROPIC_API_KEY` = `sk-ant-...` (votre clé API Anthropic)
+5. Redéployer le site
+
+L'appel à l'API Claude passe par une **Netlify Function** (`/.netlify/functions/claude-proxy`) qui garde la clé API côté serveur — jamais exposée dans le navigateur.
 
 ## 🏗 Structure
 
@@ -75,6 +87,8 @@ secureaudit-pro/
 ├── vite.config.js
 ├── netlify.toml
 ├── public/_redirects
+├── netlify/functions/
+│   └── claude-proxy.mjs    # Proxy API Claude (serverless)
 └── src/
     ├── main.jsx
     └── App.jsx

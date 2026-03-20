@@ -272,7 +272,7 @@ function ProjectView({project:p,onUpdate,onDelete,onNav}){
     const at2=AUDIT_TYPES.find(a=>a.id===tid);setAType(tid);setErr("");setProg(10);
     try{
       const snip=p.code.length>12000?p.code.substring(0,12000)+"\n// [tronque]":p.code;setProg(30);
-      const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:4096,messages:[{role:"user",content:`${getSystemPrompt(tid,p.language)}\n\nCode:\n\`\`\`${p.language}\n${snip}\n\`\`\`\n\nAudit ${at2?.label} complet. JSON uniquement.`}]})});
+      const res=await fetch("/.netlify/functions/claude-proxy",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:4096,messages:[{role:"user",content:`${getSystemPrompt(tid,p.language)}\n\nCode:\n\`\`\`${p.language}\n${snip}\n\`\`\`\n\nAudit ${at2?.label} complet. JSON uniquement.`}]})});
       setProg(70);if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e.error?.message||`Erreur ${res.status}`)}
       const data=await res.json();setProg(90);const txt=data.content?.map(i=>i.text||"").join("")||"";const parsed=sanitizeJson(txt);
       onUpdate({...p,auditResults:{...p.auditResults,[tid]:parsed},updatedAt:new Date().toISOString()});setProg(100);return true;
